@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能管理系统 - 主界面</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        sidebar: {
+                            bg: '#091E42',
+                            hover: '#102C57',
+                            active: '#165DFF',
+                            text: '#C5C9CE',
+                            textActive: '#FFFFFF'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Microsoft YaHei', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+    <div class="flex h-screen overflow-hidden">
+        <!-- 左侧状态栏 (完全保留，仅修改子项点击事件) -->
+        <aside id="sidebar" class="w-64 bg-sidebar-bg h-full fixed left-0 top-0 z-20 transition-all duration-300 overflow-hidden">
+            <!-- 系统LOGO区域 -->
+            <div class="flex items-center justify-between px-4 py-4 border-b border-sidebar-hover">
+                <div class="flex items-center space-x-2">
+                    <i class="fa fa-cogs text-white text-xl"></i>
+                    <span class="text-white font-bold text-lg">智能管理系统</span>
+                </div>
+                <button id="toggleSidebar" class="text-sidebar-text hover:text-white">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+
+            <!-- 菜单列表 -->
+            <nav class="mt-4 h-[calc(100%-60px)] overflow-y-auto">
+                <!-- 系统总览 -->
+                <div class="flex items-center px-4 py-3 text-sidebar-textActive bg-sidebar-active border-l-4 border-white cursor-pointer" onclick="loadHomePage()">
+                    <i class="fa fa-dashboard text-xl w-6 text-center"></i>
+                    <span class="ml-2">系统总览</span>
+                </div>
+
+                <!-- 采样管理系统 -->
+                <div class="mt-2">
+                    <div class="flex items-center px-4 py-3 text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer" onclick="toggleSubmenu('sampling')">
+                        <i class="fa fa-tasks text-xl w-6 text-center"></i>
+                        <span class="ml-2">采样管理系统</span>
+                        <i class="fa fa-angle-down ml-auto transition-transform duration-200" id="samplingIcon"></i>
+                    </div>
+                    <div id="samplingSubmenu" class="hidden pl-10 py-2">
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer"
+                             data-url="sampling_plan.html" onclick="loadContent(this)">采样计划管理</div>
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer"
+                             data-url="field_data_collection.html" onclick="loadContent(this)">现场数据采集</div>
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer"
+                             data-url="sample_tracking.html" onclick="loadContent(this)">样本编号追踪</div>
+                    </div>
+                </div>
+
+                <!-- 智能样本库管理 -->
+                <div class="mt-2">
+                    <div class="flex items-center px-4 py-3 text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer" onclick="toggleSubmenu('sample')">
+                        <i class="fa fa-database text-xl w-6 text-center"></i>
+                        <span class="ml-2">智能样本库管理</span>
+                        <i class="fa fa-angle-down ml-auto transition-transform duration-200" id="sampleIcon"></i>
+                    </div>
+                    <div id="sampleSubmenu" class="hidden pl-10 py-2">
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer"
+                             data-url="sample_storage.html" onclick="loadContent(this)">样本存储管理</div>
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer"
+                             data-url="temperature_humidity_monitoring.html" onclick="loadContent(this)">温湿度监控</div>
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer"
+                             data-url="in_out_registration.html" onclick="loadContent(this)">出入库登记</div>
+                    </div>
+                </div>
+
+                <!-- 性状管理系统 (核心修改：给子项加data-url和onclick) -->
+                <div class="mt-2">
+                    <div class="flex items-center px-4 py-3 text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer" onclick="toggleSubmenu('sixsample')">
+                        <i class="fa fa-database text-xl w-6 text-center"></i>
+                        <span class="ml-2">性状管理系统</span>
+                        <i class="fa fa-angle-down ml-auto transition-transform duration-200" id="sixsampleIcon"></i>
+                    </div>
+                    <div id="sixsampleSubmenu" class="hidden pl-10 py-2">
+                        <!-- 每个子项添加data-url（对应页面路径）和onclick调用loadContent -->
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer" 
+                             data-url="1_rib_number.html" onclick="loadContent(this)">肋骨数测定</div>
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer" 
+                             data-url="2_intramuscular_fat.html" onclick="loadContent(this)">肌内脂肪检测</div>
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer" 
+                             data-url="3_lean_meat_rate.html" onclick="loadContent(this)">瘦肉率分析</div>
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer" 
+                             data-url="4_backfat_thickness.html" onclick="loadContent(this)">背膘厚度测定</div>
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer" 
+                             data-url="5_eyes_muscle.html" onclick="loadContent(this)">眼肌深度</div>
+                        <div class="flex items-center px-4 py-2 text-sm text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer" 
+                             data-url="6_sow_score.html" onclick="loadContent(this)">母猪评分</div>
+                    </div>
+                </div>
+
+                <!-- 数据展示中心 -->
+                <div class="flex items-center px-4 py-3 text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer"
+                     data-url="data_dashboard.html" onclick="loadContent(this)">
+                    <i class="fa fa-line-chart text-xl w-6 text-center"></i>
+                    <span class="ml-2">数据展示中心</span>
+                </div>
+
+                <!-- 系统设置 -->
+                <div id="systemSettingsMenu" class="mt-8 flex items-center px-4 py-3 text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer"
+                     data-url="system_settings.html" onclick="loadContent(this)">
+                    <i class="fa fa-cog text-xl w-6 text-center"></i>
+                    <span class="ml-2">系统设置</span>
+                </div>
+
+                <!-- 个人中心 -->
+                <div class="flex items-center px-4 py-3 text-sidebar-text hover:bg-sidebar-hover transition-all duration-200 cursor-pointer"
+                     data-url="personal_center.html" onclick="loadContent(this)">
+                    <i class="fa fa-user-o text-xl w-6 text-center"></i>
+                    <span class="ml-2">个人中心</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 (核心修改：拆分出contentContainer容器) -->
+        <div id="mainContent" class="ml-64 flex-1 h-full overflow-y-auto transition-all duration-300">
+            <!-- 顶部导航 (固定保留) -->
+            <header class="bg-white shadow-sm sticky top-0 z-10">
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex items-center">
+                        <button id="mobileToggle" class="md:hidden text-gray-600 mr-4">
+                            <i class="fa fa-bars text-xl"></i>
+                        </button>
+                        <h1 class="text-xl font-bold text-gray-800">系统总览</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <input type="text" placeholder="搜索..." class="pl-8 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm">
+                            <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <img src="https://picsum.photos/id/1005/40/40" alt="用户头像" class="w-8 h-8 rounded-full object-cover">
+                            <span id="userDisplay" class="text-sm font-medium text-gray-700 hidden md:inline"></span>
+                            <button onclick="logout()" class="text-xs text-gray-400 hover:text-primary transition-colors">
+                                退出
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 可替换的内容容器 (核心：只替换这个容器里的内容) -->
+            <div id="contentContainer" class="p-6">
+                <!-- 原系统总览内容 -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-2">欢迎使用生猪育种表型性状测定智能管理系统</h2>
+                            <p class="text-gray-600 mb-4">江苏省家畜遗传材料保存与创新利用中心 - 高效管理科研全流程</p>
+                            <div class="flex flex-wrap gap-3">
+                                <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium">
+                                    <i class="fa fa-plus mr-1"></i> 新增采样计划
+                                </button>
+                                <button class="border border-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+                                    <i class="fa fa-file-excel-o mr-1"></i> 导出数据报表
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex justify-center lg:justify-end">
+                            <img src="https://picsum.photos/id/180/600/400" alt="育种数据可视化3D图表" class="max-w-full h-auto rounded-lg">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+                    <div class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-primary">
+                        <p class="text-gray-500 text-sm">肋骨数测定</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1">328</p>
+                        <p class="text-xs text-green-500 mt-1"><i class="fa fa-arrow-up"></i> 本月新增24条</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-blue-500">
+                        <p class="text-gray-500 text-sm">肌内脂肪检测</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1">256</p>
+                        <p class="text-xs text-green-500 mt-1"><i class="fa fa-arrow-up"></i> 本月新增18条</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-green-500">
+                        <p class="text-gray-500 text-sm">瘦肉率分析</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1">412</p>
+                        <p class="text-xs text-green-500 mt-1"><i class="fa fa-arrow-up"></i> 本月新增36条</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-orange-500">
+                        <p class="text-gray-500 text-sm">背膘厚度测定</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1">587</p>
+                        <p class="text-xs text-green-500 mt-1"><i class="fa fa-arrow-up"></i> 本月新增42条</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-purple-500">
+                        <p class="text-gray-500 text-sm">眼肌面积检测</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1">376</p>
+                        <p class="text-xs text-green-500 mt-1"><i class="fa fa-arrow-up"></i> 本月新增29条</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-pink-500">
+                        <p class="text-gray-500 text-sm">母猪评分</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1">195</p>
+                        <p class="text-xs text-green-500 mt-1"><i class="fa fa-arrow-up"></i> 本月新增16条</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+                                <i class="fa fa-tasks text-primary"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-gray-800">采样管理系统</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">管理采样计划、现场数据采集、样本编号与追踪</p>
+                        <button class="text-primary text-sm font-medium hover:underline">
+                            进入系统 <i class="fa fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center mr-3">
+                                <i class="fa fa-database text-blue-500"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-gray-800">智能样本库管理</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">样本存储位置管理、温湿度监控、出入库登记</p>
+                        <button class="text-blue-500 text-sm font-medium hover:underline">
+                            进入系统 <i class="fa fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center mr-3">
+                                <i class="fa fa-flask text-green-500"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-gray-800">实验室管理系统</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">实验设备管理、实验流程记录、数据统计分析</p>
+                        <button class="text-green-500 text-sm font-medium hover:underline">
+                            进入系统 <i class="fa fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-lg shadow-sm p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-lg text-gray-800">表型数据检测趋势</h3>
+                            <select class="text-sm border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary/30">
+                                <option>近6个月</option>
+                                <option>近12个月</option>
+                            </select>
+                        </div>
+                        <div class="h-64 flex items-center justify-center bg-gray-50 rounded-lg">
+                            <img src="https://picsum.photos/id/160/800/300" alt="数据趋势图表" class="max-w-full h-auto rounded-lg">
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-4">最近操作记录</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start pb-3 border-b border-gray-100">
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mr-3">
+                                    <i class="fa fa-file-text-o text-primary text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">新增样本采集记录</p>
+                                    <p class="text-xs text-gray-500 mt-1">今天 09:24 | 操作员：管理员</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start pb-3 border-b border-gray-100">
+                                <div class="w-8 h-8 rounded-full bg-green-500/10 flex items-center justify-center flex-shrink-0 mr-3">
+                                    <i class="fa fa-check text-green-500 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">完成瘦肉率检测分析</p>
+                                    <p class="text-xs text-gray-500 mt-1">昨天 16:38 | 操作员：管理员</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start pb-3 border-b border-gray-100">
+                                <div class="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0 mr-3">
+                                    <i class="fa fa-download text-blue-500 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">导出2月检测数据报表</p>
+                                    <p class="text-xs text-gray-500 mt-1">2026-03-01 | 操作员：管理员</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center flex-shrink-0 mr-3">
+                                    <i class="fa fa-pencil text-orange-500 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">更新采样计划信息</p>
+                                    <p class="text-xs text-gray-500 mt-1">2026-02-28 | 操作员：管理员</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 原有侧边栏折叠逻辑 (保留)
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const toggleSidebar = document.getElementById('toggleSidebar');
+        const mobileToggle = document.getElementById('mobileToggle');
+
+        function toggleSidebarWidth() {
+            if (sidebar.classList.contains('w-64')) {
+                sidebar.classList.remove('w-64');
+                sidebar.classList.add('w-16');
+                mainContent.classList.remove('ml-64');
+                mainContent.classList.add('ml-16');
+                document.querySelectorAll('#sidebar span').forEach(el => el.classList.add('hidden'));
+            } else {
+                sidebar.classList.remove('w-16');
+                sidebar.classList.add('w-64');
+                mainContent.classList.remove('ml-16');
+                mainContent.classList.add('ml-64');
+                document.querySelectorAll('#sidebar span').forEach(el => el.classList.remove('hidden'));
+            }
+        }
+
+        toggleSidebar.addEventListener('click', toggleSidebarWidth);
+        mobileToggle.addEventListener('click', toggleSidebarWidth);
+
+        // 子菜单展开/折叠 (保留)
+        function toggleSubmenu(id) {
+            const submenu = document.getElementById(`${id}Submenu`);
+            const icon = document.getElementById(`${id}Icon`);
+            submenu.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        // 新增：加载指定页面到右侧内容容器
+        function loadContent(element) {
+            // 1. 获取目标页面路径和菜单标题
+            const targetUrl = element.getAttribute('data-url');
+            const pageTitle = element.textContent.trim();
+            
+            // 2. 更新顶部导航标题
+            document.querySelector('header h1').textContent = pageTitle;
+            
+            // 3. 维护侧边栏子项激活状态 (高亮当前点击项)
+            // 清除所有菜单项的高亮状态
+            const allMenuItems = document.querySelectorAll('#sidebar [data-url]');
+            allMenuItems.forEach(item => {
+                item.classList.remove('bg-sidebar-active', 'text-sidebar-textActive', 'border-l-4', 'border-white');
+                item.classList.add('text-sidebar-text', 'hover:bg-sidebar-hover');
+            });
+            // 清除系统总览菜单的高亮（没有data-url属性）
+            const systemOverview = document.querySelector('#sidebar > nav > div:first-child');
+            if (systemOverview) {
+                systemOverview.classList.remove('bg-sidebar-active', 'text-sidebar-textActive', 'border-l-4', 'border-white');
+                systemOverview.classList.add('text-sidebar-text', 'hover:bg-sidebar-hover');
+            }
+            // 为当前点击的菜单项添加高亮
+            element.classList.remove('text-sidebar-text', 'hover:bg-sidebar-hover');
+            element.classList.add('bg-sidebar-active', 'text-sidebar-textActive', 'border-l-4', 'border-white');
+            
+            // 4. 加载目标页面内容 (无刷新)
+            const contentContainer = document.getElementById('contentContainer');
+            // 显示加载中提示
+            contentContainer.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-64 text-primary">
+                    <i class="fa fa-spinner fa-spin text-2xl mb-2"></i>
+                    <span>正在加载${pageTitle}...</span>
+                </div>
+            `;
+
+            // 使用fetch加载页面 (需确保目标页面存在)
+            fetch(targetUrl)
+                .then(response => {
+                    if (!response.ok) throw new Error(`页面加载失败 (状态码: ${response.status})`);
+                    return response.text();
+                })
+                .then(pageHtml => {
+                    // 替换内容容器的HTML
+                    contentContainer.innerHTML = pageHtml;
+                    // 更新URL Hash (刷新页面可保留当前页面)
+                    window.location.hash = targetUrl.replace('.html', '');
+                })
+                .catch(error => {
+                    // 加载失败提示
+                    contentContainer.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-64 text-red-500">
+                            <i class="fa fa-exclamation-circle text-2xl mb-2"></i>
+                            <span>${error.message}</span>
+                            <button class="mt-2 text-sm text-primary hover:underline" onclick="loadContent(element)">重试</button>
+                        </div>
+                    `;
+                    console.error('页面加载错误:', error);
+                });
+        }
+
+        // 新增：返回系统总览页面
+        function loadHomePage() {
+            // 重置顶部标题
+            document.querySelector('header h1').textContent = '系统总览';
+            // 重置所有菜单项的高亮状态
+            const allMenuItems = document.querySelectorAll('#sidebar [data-url]');
+            allMenuItems.forEach(item => {
+                item.classList.remove('bg-sidebar-active', 'text-sidebar-textActive', 'border-l-4', 'border-white');
+                item.classList.add('text-sidebar-text', 'hover:bg-sidebar-hover');
+            });
+            // 为系统总览菜单添加高亮
+            const systemOverview = document.querySelector('#sidebar > nav > div:first-child');
+            if (systemOverview) {
+                systemOverview.classList.remove('text-sidebar-text', 'hover:bg-sidebar-hover');
+                systemOverview.classList.add('bg-sidebar-active', 'text-sidebar-textActive', 'border-l-4', 'border-white');
+            }
+            // 清空Hash
+            window.location.hash = '';
+            // 恢复系统总览内容
+            const contentContainer = document.getElementById('contentContainer');
+            // 如果有保存的系统总览内容，则恢复它
+            if (window.homePageContent) {
+                contentContainer.innerHTML = window.homePageContent;
+            } else {
+                // 否则刷新页面
+                window.location.reload();
+            }
+        }
+
+        // 新增：页面加载时，检查登录状态并初始化页面
+        window.addEventListener('load', function() {
+            // 1. 检查登录状态
+            const token = localStorage.getItem('token');
+            const userInfoStr = localStorage.getItem('userInfo');
+
+            if (!token || !userInfoStr) {
+                // 未登录，跳转到登录页
+                alert('请先登录');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // 2. 解析用户信息
+            let userInfo;
+            try {
+                userInfo = JSON.parse(userInfoStr);
+            } catch (error) {
+                console.error('用户信息解析失败:', error);
+                alert('用户信息错误，请重新登录');
+                localStorage.clear();
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // 3. 显示用户信息
+            const userDisplay = document.getElementById('userDisplay');
+            if (userDisplay) {
+                const username = userInfo.username || '未知用户';
+                const role = userInfo.role || '未知角色';
+                userDisplay.textContent = `${role} (${username})`;
+            }
+
+            // 4. 根据用户角色控制菜单显示
+            const systemSettingsMenu = document.getElementById('systemSettingsMenu');
+            if (systemSettingsMenu) {
+                // 只有管理员能看到系统设置
+                const isAdmin = userInfo.role === '管理员';
+                systemSettingsMenu.style.display = isAdmin ? 'flex' : 'none';
+
+                // 如果当前显示的是系统设置页面但用户不是管理员，则跳转到系统总览
+                if (window.location.hash === '#system_settings' && !isAdmin) {
+                    loadHomePage();
+                }
+            }
+
+            // 5. 保存系统总览的初始内容
+            const contentContainer = document.getElementById('contentContainer');
+            window.homePageContent = contentContainer.innerHTML;
+
+            // 6. 读取URL Hash
+            const hash = window.location.hash.slice(1); // 去掉#
+            if (hash) {
+                const targetItem = document.querySelector(`[data-url="${hash}.html"]`);
+                if (targetItem) {
+                    // 展开性状管理子菜单
+                    toggleSubmenu('sixsample');
+                    // 加载对应页面
+                    loadContent(targetItem);
+                }
+            }
+        });
+
+        // 退出登录功能
+        function logout() {
+            if (confirm('确定退出登录吗？')) {
+                // 清除登录状态
+                localStorage.removeItem('token');
+                localStorage.removeItem('userInfo');
+                // 跳转到登录页
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

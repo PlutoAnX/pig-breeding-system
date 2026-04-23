@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生猪育种表型性状测定智能管理系统 - 登录</title>
+    <!-- 引入Element-UI样式 -->
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入Vue -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <!-- 引入Element-UI组件 -->
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <!-- 引入Axios（用于接口请求） -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@0.27.2/dist/axios.min.js"></script>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        /* 科技感背景 */
+        body {
+            background: linear-gradient(135deg, #f0f5ff 0%, #e6f0ff 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* 登录容器（左右分栏） */
+        .login-container {
+            width: 950px;
+            height: 520px;
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.12);
+            display: flex;
+            overflow: hidden;
+        }
+        /* 左侧图片区域（等比放大+圆角裁剪） */
+        .left-section {
+            width: 42%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background-color: #f5f8ff;
+            overflow: hidden;
+        }
+        .left-img {
+            width: 160%;
+            height: auto;
+            object-fit: cover;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+            transition: all 0.3s ease;
+        }
+        .left-img:hover {
+            transform: scale(1.02);
+        }
+        /* 右侧表单区域 */
+        .right-section {
+            width: 58%;
+            padding: 65px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        /* 标题组（居中+对齐） */
+        .title-group {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+        .title-group h1 {
+            font-size: 28px;
+            color: #1e293b;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .title-group h2 {
+            font-size: 18px;
+            color: #3b82f6;
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+        /* Element-UI表单样式覆盖 */
+        .el-form-item {
+            margin-bottom: 22px;
+        }
+        .el-input {
+            height: 48px;
+            border-radius: 8px !important;
+        }
+        .el-input__inner {
+            height: 48px !important;
+            line-height: 48px !important;
+            padding-left: 45px !important;
+            background-color: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+        .el-input__prefix {
+            left: 15px !important;
+            color: #94a3b8 !important;
+        }
+        .el-checkbox__label {
+            color: #64748b;
+            font-size: 14px;
+        }
+        .el-button--primary {
+            width: 100%;
+            height: 48px;
+            border-radius: 8px !important;
+            background-color: #3b82f6 !important;
+            border: none !important;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        .el-button--primary:hover {
+            background-color: #2563eb !important;
+        }
+        /* 链接样式（找回密码/注册） */
+        .link-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .link-group a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+        .link-group a:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- API基础地址配置 -->
+    <script>
+        // 部署时修改此地址为实际后端API地址，例如：https://pig-breeding-backend.onrender.com
+        // 如果为空或未定义，则使用模拟登录（开发模式）
+        window.API_BASE_URL = '';
+        if (!window.API_BASE_URL || window.API_BASE_URL === '') {
+            window.USE_MOCK_LOGIN = true;
+        } else {
+            window.USE_MOCK_LOGIN = false;
+        }
+    </script>
+
+    <div id="app" class="login-container">
+        <!-- 左侧图片区域 -->
+        <div class="left-section">
+            <img src="left-tech.png" alt="生猪育种系统科技图" class="left-img">
+        </div>
+        <!-- 右侧登录表单区域 -->
+        <div class="right-section">
+            <div class="title-group">
+                <h1>欢迎登录</h1>
+                <h2>生猪育种表型性状测定智能管理系统</h2>
+            </div>
+            <!-- Element-UI表单组件 -->
+            <el-form :model="loginForm" :rules="loginRules" ref="loginFormRef" label-width="0">
+                <!-- 用户名输入框 -->
+                <el-form-item prop="username">
+                    <el-input 
+                        v-model="loginForm.username" 
+                        placeholder="请输入账号" 
+                        prefix-icon="el-icon-user"
+                        @keyup.enter.native="handleLogin"
+                    ></el-input>
+                </el-form-item>
+                <!-- 密码输入框 -->
+                <el-form-item prop="password">
+                    <el-input 
+                        v-model="loginForm.password" 
+                        type="password" 
+                        placeholder="请输入密码" 
+                        prefix-icon="el-icon-lock"
+                        @keyup.enter.native="handleLogin"
+                    ></el-input>
+                </el-form-item>
+                <!-- 记住密码+找回密码 -->
+                <el-form-item class="remember-item">
+                    <el-checkbox v-model="loginForm.remember" label="记住密码"></el-checkbox>
+                    <div class="link-group">
+                        <a @click="handleForgotPwd">找回密码</a>
+                        <a @click="handleRegister">注册账号</a>
+                    </div>
+                </el-form-item>
+                <!-- 登录按钮 -->
+                <el-form-item>
+                    <el-button type="primary" @click="handleLogin">登录系统</el-button>
+                </el-form-item>
+            </el-form>
+        </div>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    // 登录表单数据
+                    loginForm: {
+                        username: '',
+                        password: '',
+                        remember: false
+                    },
+                    // 表单验证规则
+                    loginRules: {
+                        username: [
+                            { required: true, message: '请输入账号', trigger: 'blur' },
+                            { min: 4, max: 20, message: '账号长度需在4-20个字符之间', trigger: 'blur' }
+                        ],
+                        password: [
+                            { required: true, message: '请输入密码', trigger: 'blur' },
+                            { min: 6, max: 32, message: '密码长度需在6-32个字符之间', trigger: 'blur' }
+                        ]
+                    }
+                }
+            },
+            created() {
+                // 页面加载时，从localStorage读取记住的账号（若有）
+                const rememberUser = localStorage.getItem('rememberUser');
+                if (rememberUser) {
+                    this.loginForm.username = rememberUser;
+                    this.loginForm.remember = true;
+                }
+            },
+            // methods: {
+            //     // 登录处理
+            //     handleLogin() {
+            //         // 表单验证
+            //         this.$refs.loginFormRef.validate((isValid) => {
+            //             if (isValid) {
+            //                 // 显示加载中
+            //                 this.$loading({
+            //                     lock: true,
+            //                     text: '登录中...',
+            //                     background: 'rgba(255, 255, 255, 0.7)'
+            //                 });
+            //                 // 调用后端登录接口（替换为实际接口地址）
+            //                 axios.post('http://localhost:8080/api/login', this.loginForm)
+            //                     .then(response => {
+            //                         this.$loading().close();
+            //                         const res = response.data;
+            //                         if (res.code === 200) {
+            //                             // 登录成功：存储token、用户信息
+            //                             localStorage.setItem('token', res.data.token);
+            //                             localStorage.setItem('userInfo', JSON.stringify(res.data.user));
+            //                             // 若勾选"记住密码"，存储账号
+            //                             if (this.loginForm.remember) {
+            //                                 localStorage.setItem('rememberUser', this.loginForm.username);
+            //                             } else {
+            //                                 localStorage.removeItem('rememberUser');
+            //                             }
+            //                             // 跳转至系统首页
+            //                             this.$message.success('登录成功！即将跳转首页');
+            //                             setTimeout(() => {
+            //                                 window.location.href = 'index.html'; // 替换为实际首页地址
+            //                             }, 1500);
+            //                         } else {
+            //                             // 登录失败：提示错误信息
+            //                             this.$message.error(res.message || '登录失败，请重试');
+            //                         }
+            //                     })
+            //                     .catch(error => {
+            //                         this.$loading().close();
+            //                         this.$message.error('网络错误，请检查接口连接');
+            //                         console.error('登录接口请求失败：', error);
+            //                     });
+            //             }
+            //         });
+            //     },
+            //     // 找回密码（跳转至找回密码页面）
+            //     handleForgotPwd() {
+            //         window.location.href = 'forgot-password.html'; // 替换为实际找回密码页面地址
+            //     },
+            //     // 注册账号（跳转至注册页面）
+            //     handleRegister() {
+            //         window.location.href = 'register.html'; // 替换为实际注册页面地址
+            //     }
+            // }
+            methods: {
+    // 登录处理（纯前端调试版，无真实接口请求）
+    handleLogin() {
+        // 表单验证
+        this.$refs.loginFormRef.validate((isValid) => {
+            if (isValid) {
+                // 显示加载中
+                this.$loading({
+                    lock: true,
+                    text: '登录中...',
+                    background: 'rgba(255, 255, 255, 0.7)'
+                });
+
+                // 判断使用模拟登录还是真实API
+                if (window.USE_MOCK_LOGIN) {
+                    // ========== 本地验证 ==========
+                    // 模拟短暂加载（视觉效果）
+                    setTimeout(() => {
+                        // 关闭加载框
+                        this.$loading().close();
+
+                        // 本地验证账号（支持多用户角色）
+                        const { username, password } = this.loginForm;
+
+                        // 用户数据库（前端模拟）
+                        const users = {
+                            'admin': { password: '123456', role: '管理员', name: '管理员' },
+                            'user': { password: '123456', role: '普通用户', name: '普通用户' },
+                            'operator': { password: '123456', role: '操作员', name: '操作员' },
+                            'guest': { password: '123456', role: '访客', name: '访客' }
+                        };
+
+                        if (users[username] && users[username].password === password) {
+                            const userData = users[username];
+                            // 登录成功：模拟存储token和用户信息（纯前端）
+                            localStorage.setItem('token', 'debug-token-' + Date.now());
+                            localStorage.setItem('userInfo', JSON.stringify({
+                                username: username,
+                                role: userData.role,
+                                name: userData.name
+                            }));
+                            // 记住密码逻辑保留
+                            if (this.loginForm.remember) {
+                                localStorage.setItem('rememberUser', username);
+                            } else {
+                                localStorage.removeItem('rememberUser');
+                            }
+                            // 提示并跳转首页
+                            this.$message.success(`${userData.name}登录成功！即将跳转首页`);
+                            setTimeout(() => {
+                                window.location.href = 'main_page.html';
+                            }, 1500);
+                        } else {
+                            // 账号密码错误提示
+                            this.$message.error('用户名或密码错误！');
+                        }
+                    }, 800); // 模拟加载时长800ms
+                } else {
+                    // ========== 真实API调用 ==========
+                    // 调用后端登录接口
+                    const apiUrl = window.API_BASE_URL ? `${window.API_BASE_URL}/api/auth/login` : '/api/auth/login';
+                    axios.post(apiUrl, {
+                        username: this.loginForm.username,
+                        password: this.loginForm.password
+                    }, {
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        }
+                    })
+                    .then(response => {
+                        this.$loading().close();
+                        const res = response.data;
+                        if (response.status === 200) {
+                            // 登录成功：存储token、用户信息
+                            localStorage.setItem('token', res.access_token);
+                            localStorage.setItem('userInfo', JSON.stringify(res.user));
+                            // 记住密码逻辑保留
+                            if (this.loginForm.remember) {
+                                localStorage.setItem('rememberUser', this.loginForm.username);
+                            } else {
+                                localStorage.removeItem('rememberUser');
+                            }
+                            // 提示并跳转首页
+                            this.$message.success('登录成功！即将跳转首页');
+                            setTimeout(() => {
+                                window.location.href = 'main_page.html';
+                            }, 1500);
+                        } else {
+                            // 登录失败：提示错误信息
+                            this.$message.error(res.message || '登录失败，请重试');
+                        }
+                    })
+                    .catch(error => {
+                        this.$loading().close();
+                        if (error.response) {
+                            this.$message.error(error.response.data.detail || '登录失败，请检查账号密码');
+                        } else {
+                            this.$message.error('网络错误，请检查API连接');
+                            console.error('登录接口请求失败：', error);
+                        }
+                    });
+                }
+            }
+        });
+    },
+    // 找回密码（跳转至找回密码页面）
+    handleForgotPwd() {
+        window.location.href = 'forgot-password.html';
+    },
+    // 注册账号（跳转至注册页面）
+    handleRegister() {
+        window.location.href = 'register.html';
+    }
+}
+        });
+    </script src="login-test.js"></script>
+</body>
+</html>

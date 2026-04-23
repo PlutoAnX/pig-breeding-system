@@ -1,0 +1,126 @@
+<div class="bg-white rounded-lg shadow-sm p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-gray-800">系统设置</h2>
+        <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium" onclick="saveAllSettings()">
+            <i class="fa fa-save mr-1"></i> 保存所有设置
+        </button>
+    </div>
+
+    <!-- 系统基本设置 -->
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">基本设置</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm text-gray-700 mb-1">系统名称</label>
+                <input type="text" value="生猪育种表型性状测定智能管理系统" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-700 mb-1">系统版本</label>
+                <input type="text" value="v2.1.0" readonly class="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-500">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-700 mb-1">数据备份路径</label>
+                <div class="flex">
+                    <input type="text" value="/data/backup" class="flex-1 px-3 py-2 border border-gray-200 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm">
+                    <button class="bg-gray-100 text-gray-700 px-3 py-2 border border-l-0 border-gray-200 rounded-r-lg hover:bg-gray-200 text-sm">浏览</button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-gray-700 mb-1">自动备份间隔</label>
+                <select class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm">
+                    <option>每天</option>
+                    <option selected>每周</option>
+                    <option>每月</option>
+                    <option>关闭</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户与权限设置 -->
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">用户与权限</h3>
+        <div class="space-y-4">
+            <div class="flex items-center">
+                <input type="checkbox" id="allowRegister" class="w-4 h-4 text-primary rounded focus:ring-primary/30">
+                <label for="allowRegister" class="ml-2 text-sm text-gray-700">允许用户注册</label>
+            </div>
+            <div class="flex items-center">
+                <input type="checkbox" id="requireVerification" class="w-4 h-4 text-primary rounded focus:ring-primary/30" checked>
+                <label for="requireVerification" class="ml-2 text-sm text-gray-700">新用户需要邮箱验证</label>
+            </div>
+            <div class="flex items-center">
+                <input type="checkbox" id="allowGuest" class="w-4 h-4 text-primary rounded focus:ring-primary/30">
+                <label for="allowGuest" class="ml-2 text-sm text-gray-700">允许访客浏览公开数据</label>
+            </div>
+            <div class="flex items-center">
+                <input type="checkbox" id="auditLog" class="w-4 h-4 text-primary rounded focus:ring-primary/30" checked>
+                <label for="auditLog" class="ml-2 text-sm text-gray-700">启用操作审计日志</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据管理 -->
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">数据管理</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm text-gray-700 mb-1">数据保留期限（月）</label>
+                <input type="number" min="1" max="120" value="36" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-700 mb-1">最大上传文件大小（MB）</label>
+                <input type="number" min="1" max="500" value="100" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm">
+            </div>
+        </div>
+    </div>
+
+    <!-- 高级设置 -->
+    <div>
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">高级设置</h3>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm text-gray-700 mb-1">API接口地址</label>
+                <input type="text" value="http://localhost:8080/api" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-700 mb-1">数据库连接超时（秒）</label>
+                <input type="number" min="5" max="300" value="30" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm">
+            </div>
+            <div class="pt-4">
+                <button class="bg-red-50 text-red-600 px-4 py-2 rounded-lg border border-red-200 hover:bg-red-100 transition-colors text-sm font-medium" onclick="resetSettings()">
+                    <i class="fa fa-refresh mr-1"></i> 恢复默认设置
+                </button>
+                <button class="bg-gray-50 text-gray-700 px-4 py-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors text-sm font-medium ml-2" onclick="exportSettings()">
+                    <i class="fa fa-download mr-1"></i> 导出配置
+                </button>
+                <button class="bg-gray-50 text-gray-700 px-4 py-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors text-sm font-medium ml-2" onclick="importSettings()">
+                    <i class="fa fa-upload mr-1"></i> 导入配置
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function saveAllSettings() {
+    // 模拟保存设置
+    alert('系统设置已保存！');
+    // 实际应用中这里应该发送AJAX请求到后端
+}
+
+function resetSettings() {
+    if (confirm('确定要恢复默认设置吗？这将重置所有系统配置。')) {
+        alert('已恢复默认设置，请刷新页面查看效果。');
+        // 实际应用中这里应该发送AJAX请求到后端
+    }
+}
+
+function exportSettings() {
+    alert('配置导出功能正在开发中...');
+}
+
+function importSettings() {
+    alert('配置导入功能正在开发中...');
+}
+</script>

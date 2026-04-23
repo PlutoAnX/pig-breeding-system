@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新增样本弹窗</title>
+  <!-- 引入Element Plus样式 -->
+  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+  <!-- 引入Vue3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <!-- 引入Element Plus -->
+  <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
+  <style>
+    /* 与主页面样式统一 */
+    :root {
+      --primary-color: #165dff;
+      --bg-white: #fff;
+      --border-radius: 8px;
+      --text-gray: #666;
+      --text-dark: #333;
+    }
+    .el-dialog {
+      border-radius: var(--border-radius) !important;
+    }
+    .el-dialog__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+    .el-button--primary {
+      background-color: var(--primary-color) !important;
+      border-color: var(--primary-color) !important;
+    }
+    .el-form-item__label {
+      color: var(--text-dark);
+    }
+    .el-input:read-only {
+      background-color: #f5f7fa !important;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <template id="AddSampleModalTemplate">
+    <el-dialog
+      title="添加样本登记"
+      v-model="visible"
+      width="600px"
+      :before-close="handleCancel"
+      destroy-on-close
+      close-on-click-modal="false"
+    >
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        label-width="100px"
+        label-position="left"
+        size="default"
+      >
+        <!-- 场名称 & 动物个体 级联 -->
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="场名称" prop="farmId">
+              <el-select
+                v-model="form.farmId"
+                placeholder="请选择场名称"
+                @change="handleFarmChange"
+                clearable
+              >
+                <el-option
+                  v-for="item in farmList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="动物个体" prop="animalId">
+              <el-select
+                v-model="form.animalId"
+                placeholder="请先选择场名称"
+                :disabled="!form.farmId"
+                clearable
+              >
+                <el-option
+                  v-for="item in animalList"
+                  :key="item.id"
+                  :label="`${item.animalNo} - ${item.name}`"
+                  :value="item.id"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <!-- 采样时间 & 样本编号 自动生成 -->
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="采样时间" prop="sampleTime">
+              <el-date-picker
+                v-model="form.sampleTime"
+                type="datetime"
+                placeholder="选择采样时间"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                style="width: 100%;"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="样本编号" prop="sampleNo">
+              <el-input
+                v-model="form.sampleNo"
+                placeholder="点击生成或手动输入"
+                style="width: 100%;"
+              >
+                <template #append>
+                  <el-button size="small" @click="generateSampleNo">生成</el-button>
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <!-- 样本类型（主页面可改/子页面只读）& 留存类型 -->
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="样本类型" prop="sampleType">
+              <el-select
+                v-if="isGlobal"
+                v-model="form.sampleType"
+                placeholder="请选择样本类型"
+                clearable
+                style="width: 100%;"
+              >
+                <el-option
+                  v-for="item in traitList"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+              <el-input
+                v-else
+                v-model="form.sampleType"
+                readonly
+                placeholder="系统自动填充"
+                style="width: 100%;"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="留存类型" prop="retentionType">
+              <el-select
+                v-model="form.retentionType"
+                placeholder="请选择留存类型"
+                clearable
+                style="width: 100%;"
+              >
+                <el-option label="实验样本" value="experiment" />
+                <el-option label="留存样本" value="retention" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <template #footer>
+        <el-button @click="handleCancel">取消</el-button>
+        <el-button type="primary" @click="handleSubmit" :loading="loading">确定提交</el-button>
+      </template>
+    </el-dialog>
+  </template>
+
+  <script>
+    // 注册全局弹窗组件，供所有页面复用
+    const AddSampleModal = {
+      template: '#AddSampleModalTemplate',
+      props: {
+        visible: {
+          type: Boolean,
+          default: false
+        },
+        isGlobal: {
+          type: Boolean,
+          default: false // true=主页面(可改样本类型) false=子页面(只读)
+        },
+        traitType: {
+          type: String,
+          default: '' // 子页面传入对应性状类型
+        }
+      },
+      emits: ['close', 'success'], // 向父页面传值
+      setup(props, { emit }) {
+        // 六大性状列表（主页面样本类型下拉选项）
+        const traitList = Vue.ref([
+          { label: '肋骨数', value: '肋骨数' },
+          { label: '肌内脂肪', value: '肌内脂肪' },
+          { label: '瘦肉率', value: '瘦肉率' },
+          { label: '背膘厚度', value: '背膘厚度' },
+          { label: '眼肌深度', value: '眼肌深度' },
+          { label: '母猪评分', value: '母猪评分' }
+        ]);
+
+        // 模拟场列表（实际可替换为后端接口）
+        const farmList = Vue.ref([
+          { id: 1, name: '江苏省核心育种场' },
+          { id: 2, name: '华东实验猪场' },
+          { id: 3, name: '华北保种基地' },
+          { id: 4, name: '华南育种试验场' }
+        ]);
+        // 动物个体列表（级联加载）
+        const animalList = Vue.ref([]);
+
+        // 表单相关
+        const formRef = Vue.ref(null);
+        const loading = Vue.ref(false);
+        const form = Vue.ref({
+          farmId: '',
+          animalId: '',
+          sampleTime: new Date().toISOString().slice(0, 16).replace('T', ' '), // 默认当前时间
+          sampleNo: '',
+          sampleType: props.isGlobal ? '' : props.traitType, // 场景适配
+          retentionType: ''
+        });
+
+        // 表单校验规则
+        const rules = Vue.ref({
+          farmId: [{ required: true, message: '请选择场名称', trigger: 'change' }],
+          animalId: [{ required: true, message: '请选择动物个体', trigger: 'change' }],
+          sampleTime: [{ required: true, message: '请选择采样时间', trigger: 'change' }],
+          sampleNo: [{ required: true, message: '样本编号不能为空', trigger: 'blur' }],
+          sampleType: [{ required: true, message: '请选择/确认样本类型', trigger: 'change' }],
+          retentionType: [{ required: true, message: '请选择样本留存类型', trigger: 'change' }]
+        });
+
+        // 监听props变化：子页面性状/全局状态变更时更新样本类型
+        Vue.watch([() => props.traitType, () => props.isGlobal], ([newTrait, newGlobal]) => {
+          form.value.sampleType = newGlobal ? '' : newTrait;
+        }, { immediate: true });
+
+        // 级联加载：选择场名称后加载对应动物个体
+        const handleFarmChange = (farmId) => {
+          if (!farmId) {
+            animalList.value = [];
+            form.value.animalId = '';
+            return;
+          }
+          // 模拟接口返回数据（实际替换为后端请求）
+          animalList.value = [
+            { id: `${farmId}01`, animalNo: `YZ${new Date().getFullYear()}${farmId}001`, name: `长白猪-${farmId}01` },
+            { id: `${farmId}02`, animalNo: `YZ${new Date().getFullYear()}${farmId}002`, name: `大白猪-${farmId}02` },
+            { id: `${farmId}03`, animalNo: `YZ${new Date().getFullYear()}${farmId}003`, name: `杜洛克-${farmId}03` },
+            { id: `${farmId}04`, animalNo: `YZ${new Date().getFullYear()}${farmId}004`, name: `二元杂交-${farmId}04` }
+          ];
+        };
+
+        // 自动生成样本编号（规则：场简称_性状_时间戳_随机数）
+        const generateSampleNo = () => {
+          if (!form.value.farmId || !form.value.sampleType) {
+            ElementPlus.ElMessage.warning('请先选择场名称和样本类型！');
+            return;
+          }
+          // 获取场简称
+          const farmItem = farmList.value.find(item => item.id === form.value.farmId);
+          const farmShort = farmItem?.name.replace(/江苏省|核心|实验|保种基地|育种场/g, '') || '未知场';
+          // 生成编号
+          const timestamp = new Date().getTime();
+          const random = Math.floor(Math.random() * 100);
+          form.value.sampleNo = `${farmShort}_${form.value.sampleType}_${timestamp}_${random}`;
+        };
+
+        // 提交表单
+        const handleSubmit = async () => {
+          try {
+            // 表单校验
+            await formRef.value.validate();
+            loading.value = true;
+            // 模拟后端请求（实际替换为真实接口）
+            await new Promise(resolve => setTimeout(resolve, 800));
+            ElementPlus.ElMessage.success('样本添加成功！');
+            emit('success'); // 通知父页面刷新列表
+            handleCancel(); // 关闭弹窗
+          } catch (error) {
+            ElementPlus.ElMessage.error('表单填写有误，请检查后重试！');
+          } finally {
+            loading.value = false;
+          }
+        };
+
+        // 关闭弹窗（重置表单）
+        const handleCancel = () => {
+          formRef.value?.resetFields();
+          emit('close'); // 通知父页面修改visible状态
+        };
+
+        // 初始化加载场列表
+        const init = () => {
+          if (farmList.value.length === 0) {
+            ElementPlus.ElMessage.warning('场列表加载失败，请刷新页面！');
+          }
+        };
+        init();
+
+        return {
+          traitList,
+          farmList,
+          animalList,
+          formRef,
+          loading,
+          form,
+          rules,
+          handleFarmChange,
+          generateSampleNo,
+          handleSubmit,
+          handleCancel
+        };
+      }
+    };
+
+    // 注册为全局组件，所有页面可直接使用
+    Vue.createApp({}).component('AddSampleModal', AddSampleModal);
+  </script>
+</body>
+</html>
